@@ -1,12 +1,72 @@
 <div align="center">
 
-# Workforce attrition
+# Predictive workforce intelligence
 
-Compare employee exits across departments, tenure and job roles.
+Which model best distinguishes recorded exits, and how does its error vary across groups?
 
-![Power BI](https://img.shields.io/badge/Power%20BI-103350?style=flat-square) ![Workforce analytics](https://img.shields.io/badge/Workforce%20analytics-007F83?style=flat-square) ![CSV](https://img.shields.io/badge/CSV-4656A0?style=flat-square) ![DAX guide](https://img.shields.io/badge/DAX%20guide-30566A?style=flat-square)
+![Python](https://img.shields.io/badge/Python-103350?style=flat-square) ![scikit-learn](https://img.shields.io/badge/scikit--learn-007F83?style=flat-square) ![Cross-validation](https://img.shields.io/badge/Cross--validation-4656A0?style=flat-square) ![Power BI](https://img.shields.io/badge/Power%20BI-30566A?style=flat-square)
 
 </div>
+
+[Report source](report/index.html) · [Metrics JSON](report/metrics.json) · [Reproduce](#reproduce) · [Power BI archive](#power-bi-archive)
+
+![Dashboard generated from the included analysis](report/preview.png)
+
+## Results
+
+Logistic regression led five-fold validation. On **368 held-out employees**, it achieved **0.850 ROC AUC**, **0.646 average precision** and **0.093 Brier loss**. The positive share in that holdout was 0.160. Average precision is useful here because exits are the minority class.
+
+| Candidate | Mean validation AP | Fold standard deviation |
+|---|---:|---:|
+| Logistic regression | 0.5112 | 0.0804 |
+| Random forest | 0.4661 | 0.0713 |
+
+```mermaid
+flowchart LR
+ A[1480 records] --> B[1470 distinct employees]
+ B --> C[1102 training records]
+ C --> D[Five stratified folds]
+ D --> E[Refit selected model]
+ B --> F[368 held out]
+ E --> G[Evaluate and audit]
+ F --> G
+```
+
+### Evaluation design
+
+- Normalize travel labels, then collapse identical analysis records. Reject conflicting records for a single ID. The excluded manager-tenure field varies for some repeated IDs.
+- Fit one-hot encoding and scaling within each training fold. Use 11 job and workplace variables. Age, gender, employee identifiers and the target are excluded from model inputs.
+- Shuffle each feature eight times to measure how much held-out average precision changes. Overtime had the largest observed drop. Correlated predictors and an observational snapshot limit interpretation.
+- Compare observed shares, mean estimates and Brier loss for gender groups with at least 30 holdout observations. Loss was 0.1090 and 0.0833 for the two reported groups. Sampling uncertainty and unmeasured factors remain.
+
+**Scope** · This cross-sectional exercise has no dated prediction horizon. It cannot demonstrate future attrition, causal drivers or fairness. Outputs are aggregate only. Do not use them for individual employment decisions.
+
+## Reproduce
+
+Download the repository and open **report/index.html** in a browser for the interactive tables. The report is self-contained. To regenerate it, use Python 3.12 from the repository root.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -v
+python -m analytics
+```
+
+On Windows PowerShell activate with `.venv\\Scripts\\Activate.ps1`. Use `--output local-report` to preserve the committed results.
+
+| File | Role |
+|---|---|
+| [analytics/model.py](analytics/model.py) | Validation, calculations and aggregate output |
+| [analytics/__main__.py](analytics/__main__.py) | Command-line report builder |
+| [analytics/dashboard.html](analytics/dashboard.html) | Responsive Jinja template with local table controls |
+| [test_analysis.py](test_analysis.py) | Unique employee and label conflict tests |
+| [GitHub Actions](.github/workflows/checks.yml) | Run tests and upload a rebuilt report on pushes and pull requests |
+
+## Power BI archive
+
+<details>
+<summary>Original dashboards, source notes and interpretation</summary>
 
 [Full report](HR%20Analytics%20Dashboard%20Final.pdf) · [Source CSV](HR_Analytics.csv) · [Data checks](#data-checks)
 
@@ -61,3 +121,5 @@ Create each measure separately. Format the last as a percentage. This is a snaps
 ## Files
 
 The linked CSV, overview PDF and three department PDFs make up the report archive. The repository contains static exports. Rebuild the model locally to change filters or measures.
+
+</details>

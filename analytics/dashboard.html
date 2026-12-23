@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+*{box-sizing:border-box}body{--ink:{{color}};margin:0;background:#f3f5f7;color:#1b2836;font:15px system-ui;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1230px;padding:30px}header{background:var(--ink);border-radius:22px;padding:28px 32px;color:white;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-80px;top:-175px;width:330px;height:330px;border:1px solid #ffffff70;border-radius:50%;box-shadow:0 0 0 26px #ffffff14,0 0 0 56px #ffffff10,0 0 0 92px #ffffff12}
+header div{letter-spacing:2px;font:bold 14px monospace;text-transform:uppercase}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1.7px;margin:10px 0 4px}
+.cards,.plots{display:grid;gap:15px;margin:16px 0;grid-template-columns:repeat(4,1fr)}.plots{grid-template-columns:1fr 1fr}article,section{background:white;padding:20px 23px;border:1px solid #dfe4ea;border-radius:16px;min-width:0}
+strong{display:block;font-size:32px;color:var(--ink);margin-top:3px;letter-spacing:-1px}h2{font-size:19px;margin:0 0 4px}small,footer,article{color:#566779}small{font-size:14px}
+.chart{display:flex;flex-direction:column;justify-content:space-around;gap:13px;min-height:195px;padding-top:14px}
+.line{display:grid;grid-template-columns: minmax(0,1.5fr) 2fr minmax(66px,auto);align-items:center;gap:12px;font-size:14px;overflow-wrap:anywhere}
+.track{background:#eef1f4;border-radius:6px;height:12px}i{background:var(--ink);display:block;height:100%;border-radius:6px}.negative{background:#d37448}b{text-align:right}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}button{border:none;cursor:pointer;font:inherit;font-weight:550;padding:9px 16px;background:#edf1f6;color:#415263;border-radius:9px}button[aria-pressed=true]{background:var(--ink);color:white}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:right;padding:11px;border-bottom:1px solid #edf0f3}th{color:#52647b;background:#f6f8fa;font-weight:550}td:first-child,th:first-child{text-align:left}footer{padding:16px 4px;font-size:14px}
+@media(max-width:760px){main{padding:12px}.cards{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}strong{font-size:24px}section,article,header{padding:15px}.line{font-size:12px;gap:6px}header:after{display:none}}
+</style>
+<main><header><div>{{label}}</div><h1>{{title}}</h1>{{subtitle}}</header>
+<div class="cards">{% for key,value in cards %}<article>{{key}}<strong>{{value}}</strong></article>{% endfor %}</div>
+<div class="plots">{% for name,desc,items in charts %}<section><h2>{{name}}</h2><small>{{desc}}</small>
+{% set peak=items|map(attribute=1)|map('abs')|max or 1 %}
+<div class="chart">{% for key,v in items %}<div class="line"><span>{{key}}</span><div class="track"><i class="{{'negative' if v<0 else ''}}" style="width:{{100*(v|abs)/peak}}%"></i></div><b>{{"{:,}".format(v)}}</b></div>{% endfor %}</div></section>{% endfor %}</div>
+<section><nav>{% for name,cols,rows in tables %}<button aria-pressed="{{'true' if loop.first else 'false'}}">{{name}}</button>{% endfor %}</nav>
+{% for name,cols,rows in tables %}<div class="scroll" {% if not loop.first %}hidden{% endif %}><table aria-label="{{name}}"><thead><tr>{% for col in cols %}<th>{{col}}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{cell}}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{cols|length}}">No matching results</td></tr>{% endfor %}</tbody></table></div>{% endfor %}</section><footer>{{note}}</footer></main>
+<script>
+const tabs=document.querySelectorAll("button"), panels=document.querySelectorAll(".scroll");
+tabs.forEach((tab,i)=>tab.onclick=()=>tabs.forEach((t,j)=>{
+ t.setAttribute("aria-pressed",String(i===j));panels[j].hidden=i!==j;
+}));
+</script></html>

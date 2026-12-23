@@ -1,0 +1,142 @@
+{
+  "title": "Workforce intelligence",
+  "label": "HR   /   Historical attrition",
+  "color": "#116859",
+  "subtitle": "Logistic regression led five-fold validation. The holdout contains 368 employees.",
+  "cards": [
+    [
+      "Employees",
+      "1,470"
+    ],
+    [
+      "Holdout ROC AUC",
+      "0.850"
+    ],
+    [
+      "Average precision",
+      "0.646"
+    ],
+    [
+      "Brier loss",
+      "0.093"
+    ]
+  ],
+  "charts": [
+    [
+      "Department exit share",
+      "Percent of distinct employees in the snapshot",
+      [
+        [
+          "Human Resources",
+          19.05
+        ],
+        [
+          "Research & Development",
+          13.84
+        ],
+        [
+          "Sales",
+          20.63
+        ]
+      ]
+    ],
+    [
+      "Feature sensitivity",
+      "Mean drop in holdout average precision after shuffling",
+      [
+        [
+          "OverTime",
+          0.2442
+        ],
+        [
+          "YearsAtCompany",
+          0.1699
+        ],
+        [
+          "JobRole",
+          0.1564
+        ],
+        [
+          "BusinessTravel",
+          0.0779
+        ],
+        [
+          "YearsSinceLastPromotion",
+          0.0713
+        ],
+        [
+          "JobInvolvement",
+          0.0703
+        ]
+      ]
+    ]
+  ],
+  "tables": [
+    [
+      "Model selection",
+      [
+        "Model",
+        "CV average precision",
+        "Fold SD"
+      ],
+      [
+        [
+          "Logistic regression",
+          0.5112,
+          0.0804
+        ],
+        [
+          "Random forest",
+          0.4661,
+          0.0713
+        ]
+      ]
+    ],
+    [
+      "Holdout diagnostics",
+      [
+        "Group",
+        "Records",
+        "Observed share",
+        "Mean estimate",
+        "Brier loss"
+      ],
+      [
+        [
+          "Female",
+          144,
+          0.1875,
+          0.1588,
+          0.109
+        ],
+        [
+          "Male",
+          224,
+          0.1429,
+          0.1472,
+          0.0833
+        ]
+      ]
+    ],
+    [
+      "Data checks",
+      [
+        "Raw rows",
+        "Unique IDs",
+        "Train",
+        "Holdout",
+        "Holdout prevalence"
+      ],
+      [
+        [
+          1480,
+          1470,
+          1102,
+          368,
+          0.1603
+        ]
+      ]
+    ]
+  ],
+  "note": "Snapshot associations only. Group diagnostics do not establish fairness. No employee scores are exported."
+}
